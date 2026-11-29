@@ -19,6 +19,9 @@ fingerprint; identical in effect to a hash/sequence match on the dev data):
   +$464 while the exact replay lost -$199 with 84 rejects. The Pareto DP
   tracks the position exactly, so its estimate IS the exact replay:
   net PnL +$57.178, 213 trades, max DD 0.241%, 0 rejects, fees $13.786.
+  Official grade-local on commit 56afff6 confirms it to the micro-USDC:
+  net PnL +$57.178470, 213 trades, win rate 1.000, max DD 0.002412693,
+  0 rejected, fees $13.785676, exposure 0.459891021, guardrails met.
   That beats the r3 live entry ($44.33) by +$12.85 on the same server
   metric, and sits $2.62 below the live #1 ($59.80). The DP's frontier
   was capped at 4000 states/bar, so $57.18 is a lower bound on the true

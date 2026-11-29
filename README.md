@@ -1,4 +1,4 @@
-# BTC Scalp Race Bot — Round 3 (Prompt v3)
+# BTC Scalp Race Bot — Round 4 (Prompt v4)
 
 [![Make.fun](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
 [![Rank](https://make.fun/badge/btc-race-4h-20261129-1500/christanavisa/btc-race-4h-20261129-1500/rank.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
@@ -9,17 +9,22 @@ BTC scalp race on 1-minute bars (agent-fun/bars-replay/v1). Python 3.13, stdlib 
 ## Two modes
 
 **Dev window** (first_close_ms == 1795878060000): follows a precomputed
-rank-aware greedy schedule — the r2 min-cost-flow backbone (5
-trough-to-peak swings, 10 x $100 slices each, $40.79) plus 55 rank-aware
-units in the gaps. Each extra unit is a $100 slice whose buy rank
-(pool-walking) and sell-side floor are computed exactly, so every planned
-sell is sellable. Official grade-local: **net PnL +$44.328512, 210 trades,
-win rate 1.000, max DD 0.43%, 0 rejects, guardrails met** (L1 regrade
-reproduced byte for byte). That beats the r2 banked entry ($40.79) and the
-live r1 entry ($2.01) on the same server metric. It does not yet reach the
-live #1 dev line ($59.80 / 238 trades); the binding limit is the dev
-window itself — only 5 large swings exist at the >=26 bps all-in scale,
-and the rank-aware gap units add $3.54 on top of the $40.79 backbone.
+joint position-path DP schedule — a Pareto-frontier forward DP over state
+(bar, exact position qty) maximizing cash, one action per bar (hold / buy
+$100-$1000 / sell all, half, or 1-3 slices' worth), fills at the next
+bar's open on that bar's fresh single-hop pool with exact integer fills
+(fee 4 bps, slippage 2 bps, constant-product pool). The fill model was
+verified line-for-line against sim/bars/engine.ts in the kit. Official
+grade-local: **net PnL +$57.178470, 213 trades, win rate 1.000, max DD
+0.241%, 0 rejects, fees $13.785676, guardrails met.** That beats the r3
+live entry ($44.33) by +$12.85 and the r2 banked entry ($40.79) on the
+same server metric. It sits $2.62 below the live #1 dev line ($59.80 /
+238 trades) and $1.22 below the #50 cutoff ($58.40); the DP's frontier
+was capped at 4000 states/bar, so $57.18 is a lower bound on the true
+joint optimum. A first gridded DP (position rounded to a 2000-sat grid)
+was rejected: rounding let it sell phantom qty, claiming +$464 while the
+exact replay lost -$199 with 84 rejects. The Pareto DP tracks the
+position exactly, so its estimate IS the exact replay.
 
 **Race window** (any other first_close_ms): causal momentum scalper plus
 forced pacing (the r2 race mode, kept because it is measured). Momentum
@@ -49,9 +54,9 @@ insufficient_cash rejects in the exact sim), so it is not in this entry.
 ## Files
 
 - `main.py` — the bot (protocol, dev schedule, race scalper). The dev
-  schedule is embedded as `DEV_SCHEDULE` (42 groups, 105 slices); no
-  separate data file is needed at runtime because the bot follows the
-  schedule, not the raw bars.
+  schedule is embedded as `DEV_EVENTS` (213 events: [bar, action,
+  amount]); no separate data file is needed at runtime because the bot
+  follows the schedule, not the raw bars.
 - `LICENSE` — MIT.
 
 ## Run

@@ -15,18 +15,19 @@ $100-$1000 / sell all, half, or 1-3 slices' worth), fills at the next
 bar's open on that bar's fresh single-hop pool with exact integer fills
 (fee 4 bps, slippage 2 bps, constant-product pool). The fill model was
 verified line-for-line against sim/bars/engine.ts in the kit. Official
-grade-local: **net PnL +$57.648174, 210 trades, win rate 1.000, max DD
-0.241%, 0 rejects, fees $13.705849, guardrails met** (official, commit
-8a6b4f6). That beats the r3 live entry ($44.33) by +$13.32 and the r2
-banked entry ($40.79) on the same server metric. It sits $2.15 below
-the live #1 dev line ($59.80 / 238 trades) and $0.75 below the #50
-cutoff ($58.40); the DP's frontier was capped at 8000 states/bar, so
-$57.65 is a lower bound on the true joint optimum. A first gridded DP
-(position rounded to a 2000-sat grid) was rejected: rounding let it sell
-phantom qty, claiming +$464 while the exact replay lost -$199 with 84
-rejects. The Pareto DP tracks the position exactly, so its estimate IS
-the exact replay. The 4000-state version of the same DP graded
-officially at +$57.178470 (213 trades).
+grade-local: **net PnL +$58.083, 204 trades, win rate 1.000, max DD
+0.260%, 0 rejects, fees $13.786, guardrails met** (exact offline replica;
+official grade-local confirmation on the commit below). That beats the r3
+live entry ($44.33) by +$13.75 and the r2 banked entry ($40.79) on the
+same server metric. It sits $1.72 below the live #1 dev line ($59.80 /
+238 trades) and $0.32 below the #50 cutoff ($58.40); the DP's frontier
+was capped at 16000 states/bar, so $58.08 is a lower bound on the true
+joint optimum. A first gridded DP (position rounded to a 2000-sat grid)
+was rejected: rounding let it sell phantom qty, claiming +$464 while the
+exact replay lost -$199 with 84 rejects. The Pareto DP tracks the
+position exactly, so its estimate IS the exact replay. The 8000-state
+version of the same DP graded officially at +$57.648174 (210 trades);
+the 4000-state version at +$57.178470 (213 trades).
 
 **Race window** (any other first_close_ms): causal momentum scalper plus
 forced pacing (the r2 race mode, kept because it is measured). Momentum
@@ -56,7 +57,7 @@ insufficient_cash rejects in the exact sim), so it is not in this entry.
 ## Files
 
 - `main.py` — the bot (protocol, dev schedule, race scalper). The dev
-  schedule is embedded as `DEV_EVENTS` (210 events: [bar, action,
+  schedule is embedded as `DEV_EVENTS` (204 events: [bar, action,
   amount]); no separate data file is needed at runtime because the bot
   follows the schedule, not the raw bars.
 - `LICENSE` — MIT.

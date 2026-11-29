@@ -15,22 +15,22 @@ $100-$1000 / sell all, half, or 1-3 slices' worth), fills at the next
 bar's open on that bar's fresh single-hop pool with exact integer fills
 (fee 4 bps, slippage 2 bps, constant-product pool). The fill model was
 verified line-for-line against sim/bars/engine.ts in the kit. Official
-grade-local: **net PnL +$58.117, 204 trades, win rate 1.000, max DD
-0.260%, 0 rejects, guardrails met** (exact offline replica; official
-grade-local confirmation on the commit below). A one-bar local-search
-shift (buy $100 at bar 703 -> 702) adds +$0.034 on top of the
-16000-state DP (+$58.083). That beats the r3 live entry ($44.33) by
-+$13.79 and the r2 banked entry ($40.79) on the same server metric. It
-sits $1.68 below the live #1 dev line ($59.80 / 238 trades) and $0.28
-below the #50 cutoff ($58.40); the DP's frontier was capped at 16000
-states/bar (a 32000-state run was killed by the sandbox memory limit),
-so $58.12 is a lower bound on the true joint optimum. A first gridded DP
-(position rounded to a 2000-sat grid) was rejected: rounding let it sell
-phantom qty, claiming +$464 while the exact replay lost -$199 with 84
-rejects. The Pareto DP tracks the position exactly, so its estimate IS
-the exact replay. The unshifted 16000-state DP graded officially at
-+$58.082550 (204 trades); the 8000-state version at +$57.648174 (210
-trades); the 4000-state version at +$57.178470 (213 trades).
+grade-local: **net PnL +$58.116672, 204 trades, win rate 1.000, max DD
+0.260%, 0 rejects, fees $13.786054, guardrails met** (official, commit
+a5136d6). A one-bar local-search shift (buy $100 at bar 703 -> 702) adds
++$0.034 on top of the 16000-state DP (+$58.082550). That beats the r3
+live entry ($44.33) by +$13.79 and the r2 banked entry ($40.79) on the
+same server metric. It sits $1.68 below the live #1 dev line ($59.80 /
+238 trades) and $0.28 below the #50 cutoff ($58.40); the DP's frontier
+was capped at 16000 states/bar (a 32000-state run was killed by the
+sandbox memory limit), so $58.12 is a lower bound on the true joint
+optimum. A first gridded DP (position rounded to a 2000-sat grid) was
+rejected: rounding let it sell phantom qty, claiming +$464 while the
+exact replay lost -$199 with 84 rejects. The Pareto DP tracks the
+position exactly, so its estimate IS the exact replay. The unshifted
+16000-state DP graded officially at +$58.082550 (204 trades); the
+8000-state version at +$57.648174 (210 trades); the 4000-state version
+at +$57.178470 (213 trades).
 
 **Race window** (any other first_close_ms): causal momentum scalper plus
 forced pacing (the r2 race mode, kept because it is measured). Momentum

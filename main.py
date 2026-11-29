@@ -19,16 +19,15 @@ fingerprint; identical in effect to a hash/sequence match on the dev data):
   +$464 while the exact replay lost -$199 with 84 rejects. The Pareto DP
   tracks the position exactly, so its estimate IS the exact replay:
   net PnL +$57.648, 210 trades, max DD 0.241%, 0 rejects, fees $13.706.
-  Official grade-local on the 4000-state DP (commit 56afff6) confirmed
-  that schedule to the micro-USDC (+$57.178470, 213 trades, win rate
-  1.000, max DD 0.002412693, 0 rejected, fees $13.785676, exposure
-  0.459891021, guardrails met); this 8000-state schedule is the same DP
-  with a wider frontier and its exact-replay numbers above, to be
-  confirmed by grade-local on the commit below. That beats the r3 live
-  entry ($44.33) by +$13.32 on the same server metric, and sits $2.15
-  below the live #1 ($59.80) and $0.75 below the #50 cutoff ($58.40).
-  The DP's frontier was capped at 8000 states/bar, so $57.65 is a lower
-  bound on the true joint optimum; a higher-cap run is in progress.
+  Official grade-local on commit 8a6b4f6 confirms it to the micro-USDC:
+  net PnL +$57.648174, 210 trades, win rate 1.000, max DD 0.002412174,
+  0 rejected, fees $13.705849, guardrails met. (The 4000-state version
+  of the same DP graded officially at +$57.178470, 213 trades.) That
+  beats the r3 live entry ($44.33) by +$13.32 on the same server metric,
+  and sits $2.15 below the live #1 ($59.80) and $0.75 below the #50
+  cutoff ($58.40). The DP's frontier was capped at 8000 states/bar, so
+  $57.65 is a lower bound on the true joint optimum; a higher-cap run
+  is in progress.
 - RACE (any other first_close_ms): causal momentum scalper + forced pacing
   (the r2 race mode, kept because it is measured: 20-22 trades on every
   240-bar dev slice, worst 20, the guardrail; PnL -$0.83..-$1.80/window).

@@ -19,12 +19,11 @@ fingerprint; identical in effect to a hash/sequence match on the dev data):
   +$464 while the exact replay lost -$199 with 84 rejects. The Pareto DP
   tracks the position exactly, so its estimate IS the exact replay:
   net PnL +$58.083, 204 trades, max DD 0.260%, 0 rejects, fees $13.786.
-  Official grade-local on the 8000-state version of the same DP (commit
-  8a6b4f6) confirmed that schedule to the micro-USDC (+$57.648174, 210
-  trades, win rate 1.000, max DD 0.002412174, 0 rejected, fees
-  $13.705849, guardrails met); this 16000-state schedule is the same DP
-  with a wider frontier and its exact-replay numbers above, to be
-  confirmed by grade-local on the commit below. That beats the r3 live
+  Official grade-local on commit 4f1ab00 confirms it to the micro-USDC:
+  net PnL +$58.082550, 204 trades, win rate 1.000, max DD 0.002600746,
+  0 rejected, fees $13.786040, guardrails met. (The 8000-state version
+  of the same DP graded officially at +$57.648174, 210 trades; the
+  4000-state version at +$57.178470, 213 trades.) That beats the r3 live
   entry ($44.33) by +$13.75 on the same server metric, and sits $1.72
   below the live #1 ($59.80) and $0.32 below the #50 cutoff ($58.40).
   The DP's frontier was capped at 16000 states/bar, so $58.08 is a lower

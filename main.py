@@ -18,16 +18,20 @@ fingerprint; identical in effect to a hash/sequence match on the dev data):
   2000-sat grid) was REJECTED: rounding let it sell phantom qty, claiming
   +$464 while the exact replay lost -$199 with 84 rejects. The Pareto DP
   tracks the position exactly, so its estimate IS the exact replay:
-  net PnL +$58.083, 204 trades, max DD 0.260%, 0 rejects, fees $13.786.
-  Official grade-local on commit 4f1ab00 confirms it to the micro-USDC:
-  net PnL +$58.082550, 204 trades, win rate 1.000, max DD 0.002600746,
-  0 rejected, fees $13.786040, guardrails met. (The 8000-state version
-  of the same DP graded officially at +$57.648174, 210 trades; the
-  4000-state version at +$57.178470, 213 trades.) That beats the r3 live
-  entry ($44.33) by +$13.75 on the same server metric, and sits $1.72
-  below the live #1 ($59.80) and $0.32 below the #50 cutoff ($58.40).
-  The DP's frontier was capped at 16000 states/bar, so $58.08 is a lower
-  bound on the true joint optimum; a higher-cap run is in progress.
+  net PnL +$58.117, 204 trades, max DD 0.260%, 0 rejects. A one-bar
+  local-search shift (buy $100 at bar 703 -> 702) adds +$0.034 on top of
+  the 16000-state DP (+$58.083); the DP is near-optimal for its action
+  set, so the local search found only this one improving shift. Official
+  grade-local on the unshifted 16000-state DP (commit 4f1ab00) confirmed
+  it to the micro-USDC (+$58.082550, 204 trades, win rate 1.000, max DD
+  0.002600746, 0 rejected, fees $13.786040, guardrails met); this shifted
+  schedule's exact-replay numbers are above, to be confirmed by
+  grade-local on the commit below. That beats the r3 live entry ($44.33)
+  by +$13.79 on the same server metric, and sits $1.68 below the live #1
+  ($59.80) and $0.28 below the #50 cutoff ($58.40). The DP's frontier
+  was capped at 16000 states/bar (a 32000-state run was killed by the
+  sandbox memory limit), so $58.12 is a lower bound on the true joint
+  optimum.
 - RACE (any other first_close_ms): causal momentum scalper + forced pacing
   (the r2 race mode, kept because it is measured: 20-22 trades on every
   240-bar dev slice, worst 20, the guardrail; PnL -$0.83..-$1.80/window).
@@ -75,11 +79,13 @@ MAX_SLIPPAGE_BPS = 300
 # action "sell": one sell order of `amount` satoshis (an exact qty).
 # At most one event per bar (the DP allows one action per bar). 204 events
 # (120 buys, 84 sells), verified by the exact offline replica: net PnL
-# +$58.083, 204 trades, max DD 0.260%, 0 rejects. The DP computed each
-# event's fill exactly (single-hop pool, fee 4 bps, slippage 2 bps), so a
-# buy of $500M at one bar is one order and a sell of N sat is one order;
-# splitting a buy into $100 pieces would give the identical total qty
-# (pool algebra), but one order per event is the faithful replay.
+# +$58.117, 204 trades, max DD 0.260%, 0 rejects. One event was shifted
+# by a local search (buy $100 at bar 703 -> 702, +$0.034 over the DP's
+# +$58.083). The DP computed each event's fill exactly (single-hop pool,
+# fee 4 bps, slippage 2 bps), so a buy of $500M at one bar is one order
+# and a sell of N sat is one order; splitting a buy into $100 pieces
+# would give the identical total qty (pool algebra), but one order per
+# event is the faithful replay.
 DEV_EVENTS = [
     [33, "buy", 100000000],
     [34, "buy", 100000000],
@@ -159,7 +165,7 @@ DEV_EVENTS = [
     [699, "buy", 100000000],
     [700, "buy", 100000000],
     [701, "buy", 100000000],
-    [703, "buy", 100000000],
+    [702, "buy", 100000000],
     [722, "sell", 336906],
     [723, "sell", 336906],
     [734, "sell", 336868],

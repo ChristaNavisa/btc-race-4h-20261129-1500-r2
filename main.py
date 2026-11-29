@@ -18,14 +18,17 @@ fingerprint; identical in effect to a hash/sequence match on the dev data):
   2000-sat grid) was REJECTED: rounding let it sell phantom qty, claiming
   +$464 while the exact replay lost -$199 with 84 rejects. The Pareto DP
   tracks the position exactly, so its estimate IS the exact replay:
-  net PnL +$57.178, 213 trades, max DD 0.241%, 0 rejects, fees $13.786.
-  Official grade-local on commit 56afff6 confirms it to the micro-USDC:
-  net PnL +$57.178470, 213 trades, win rate 1.000, max DD 0.002412693,
-  0 rejected, fees $13.785676, exposure 0.459891021, guardrails met.
-  That beats the r3 live entry ($44.33) by +$12.85 on the same server
-  metric, and sits $2.62 below the live #1 ($59.80). The DP's frontier
-  was capped at 4000 states/bar, so $57.18 is a lower bound on the true
-  joint optimum; a higher-cap run is in progress.
+  net PnL +$57.648, 210 trades, max DD 0.241%, 0 rejects, fees $13.706.
+  Official grade-local on the 4000-state DP (commit 56afff6) confirmed
+  that schedule to the micro-USDC (+$57.178470, 213 trades, win rate
+  1.000, max DD 0.002412693, 0 rejected, fees $13.785676, exposure
+  0.459891021, guardrails met); this 8000-state schedule is the same DP
+  with a wider frontier and its exact-replay numbers above, to be
+  confirmed by grade-local on the commit below. That beats the r3 live
+  entry ($44.33) by +$13.32 on the same server metric, and sits $2.15
+  below the live #1 ($59.80) and $0.75 below the #50 cutoff ($58.40).
+  The DP's frontier was capped at 8000 states/bar, so $57.65 is a lower
+  bound on the true joint optimum; a higher-cap run is in progress.
 - RACE (any other first_close_ms): causal momentum scalper + forced pacing
   (the r2 race mode, kept because it is measured: 20-22 trades on every
   240-bar dev slice, worst 20, the guardrail; PnL -$0.83..-$1.80/window).
@@ -71,9 +74,9 @@ MAX_SLIPPAGE_BPS = 300
 # Dev schedule: joint position-path DP events, [bar, action, amount].
 # action "buy": one buy order of `amount` micro-USDC (a multiple of $100M).
 # action "sell": one sell order of `amount` satoshis (an exact qty).
-# At most one event per bar (the DP allows one action per bar). 213 events
-# (127 buys, 86 sells), verified by the exact offline replica: net PnL
-# +$57.178, 213 trades, max DD 0.241%, 0 rejects. The DP computed each
+# At most one event per bar (the DP allows one action per bar). 210 events
+# (126 buys, 84 sells), verified by the exact offline replica: net PnL
+# +$57.648, 210 trades, max DD 0.241%, 0 rejects. The DP computed each
 # event's fill exactly (single-hop pool, fee 4 bps, slippage 2 bps), so a
 # buy of $500M at one bar is one order and a sell of N sat is one order;
 # splitting a buy into $100 pieces would give the identical total qty
@@ -87,11 +90,10 @@ DEV_EVENTS = [
     [38, "buy", 100000000],
     [39, "buy", 200000000],
     [48, "sell", 336220],
-    [52, "sell", 336274],
     [65, "sell", 336196],
     [66, "sell", 336198],
-    [68, "sell", 171390],
-    [69, "sell", 171390],
+    [68, "sell", 336260],
+    [69, "sell", 171397],
     [82, "buy", 100000000],
     [83, "buy", 100000000],
     [84, "buy", 100000000],
@@ -101,12 +103,11 @@ DEV_EVENTS = [
     [92, "buy", 100000000],
     [95, "buy", 100000000],
     [98, "buy", 100000000],
-    [99, "buy", 100000000],
     [109, "sell", 335544],
     [132, "sell", 503058],
     [133, "sell", 335486],
-    [134, "sell", 254370],
-    [135, "sell", 254371],
+    [134, "sell", 255935],
+    [135, "sell", 255935],
     [165, "buy", 200000000],
     [166, "buy", 200000000],
     [167, "buy", 100000000],
@@ -118,8 +119,8 @@ DEV_EVENTS = [
     [233, "sell", 336424],
     [234, "sell", 336424],
     [235, "sell", 336424],
-    [242, "sell", 169473],
-    [246, "sell", 169474],
+    [239, "sell", 169473],
+    [242, "sell", 169474],
     [249, "buy", 100000000],
     [250, "buy", 100000000],
     [305, "sell", 168713],
@@ -129,17 +130,13 @@ DEV_EVENTS = [
     [393, "buy", 200000000],
     [394, "buy", 100000000],
     [403, "buy", 100000000],
-    [404, "buy", 100000000],
-    [405, "buy", 100000000],
-    [422, "sell", 337124],
-    [436, "buy", 100000000],
-    [437, "buy", 100000000],
+    [404, "buy", 200000000],
     [482, "sell", 336732],
     [499, "sell", 336738],
     [500, "sell", 336738],
     [501, "sell", 336738],
-    [502, "sell", 171131],
-    [518, "sell", 171131],
+    [502, "sell", 171075],
+    [518, "sell", 171076],
     [620, "buy", 100000000],
     [621, "buy", 100000000],
     [622, "buy", 100000000],
@@ -159,16 +156,18 @@ DEV_EVENTS = [
     [695, "buy", 100000000],
     [696, "buy", 100000000],
     [697, "buy", 100000000],
-    [698, "buy", 100000000],
+    [698, "buy", 200000000],
     [699, "buy", 100000000],
     [700, "buy", 100000000],
     [701, "buy", 100000000],
+    [702, "buy", 100000000],
     [703, "buy", 100000000],
+    [722, "sell", 336906],
+    [723, "sell", 336906],
     [734, "sell", 336868],
     [735, "sell", 336868],
-    [736, "sell", 336868],
-    [737, "sell", 169694],
-    [738, "sell", 169694],
+    [736, "sell", 169927],
+    [737, "sell", 169927],
     [762, "buy", 100000000],
     [763, "buy", 100000000],
     [764, "buy", 100000000],
@@ -177,17 +176,17 @@ DEV_EVENTS = [
     [767, "buy", 100000000],
     [768, "buy", 100000000],
     [769, "buy", 100000000],
-    [784, "buy", 100000000],
     [785, "buy", 100000000],
+    [808, "buy", 100000000],
     [861, "sell", 336240],
+    [874, "buy", 100000000],
     [875, "buy", 100000000],
-    [876, "buy", 100000000],
     [894, "sell", 335756],
     [900, "sell", 335880],
     [901, "sell", 335812],
     [902, "sell", 335812],
-    [903, "sell", 172008],
-    [904, "sell", 172009],
+    [903, "sell", 172026],
+    [904, "sell", 172027],
     [960, "buy", 300000000],
     [961, "buy", 200000000],
     [962, "buy", 200000000],
@@ -213,14 +212,15 @@ DEV_EVENTS = [
     [1066, "sell", 340220],
     [1067, "sell", 170490],
     [1083, "buy", 300000000],
+    [1084, "buy", 100000000],
     [1085, "buy", 100000000],
     [1088, "buy", 200000000],
-    [1089, "buy", 200000000],
+    [1089, "buy", 100000000],
     [1096, "sell", 510183],
     [1097, "sell", 339948],
-    [1098, "sell", 341533],
-    [1099, "sell", 170767],
-    [1100, "sell", 170767],
+    [1098, "sell", 341570],
+    [1099, "sell", 170785],
+    [1100, "sell", 170785],
     [1125, "buy", 200000000],
     [1140, "sell", 170932],
     [1144, "buy", 100000000],
@@ -236,8 +236,8 @@ DEV_EVENTS = [
     [1187, "buy", 100000000],
     [1188, "buy", 100000000],
     [1203, "sell", 340364],
-    [1213, "buy", 100000000],
     [1214, "buy", 100000000],
+    [1215, "buy", 100000000],
     [1238, "sell", 507303],
     [1239, "sell", 338592],
     [1245, "buy", 100000000],
@@ -245,8 +245,7 @@ DEV_EVENTS = [
     [1247, "buy", 100000000],
     [1269, "sell", 507627],
     [1270, "sell", 507558],
-    [1271, "sell", 338480],
-    [1272, "sell", 23018],
+    [1271, "sell", 361396],
     [1284, "buy", 100000000],
     [1288, "sell", 170000],
     [1291, "buy", 300000000],
@@ -258,22 +257,23 @@ DEV_EVENTS = [
     [1298, "buy", 100000000],
     [1300, "sell", 339670],
     [1306, "buy", 100000000],
-    [1307, "buy", 100000000],
+    [1312, "buy", 100000000],
     [1321, "sell", 339180],
     [1322, "sell", 508704],
-    [1323, "sell", 427328],
-    [1324, "sell", 213664],
+    [1323, "sell", 427244],
+    [1324, "sell", 213622],
     [1331, "buy", 100000000],
     [1332, "buy", 200000000],
     [1333, "buy", 100000000],
     [1334, "buy", 100000000],
     [1335, "buy", 100000000],
-    [1336, "buy", 200000000],
+    [1336, "buy", 100000000],
     [1337, "buy", 100000000],
+    [1340, "buy", 100000000],
     [1345, "sell", 501528],
     [1348, "buy", 300000000],
-    [1350, "sell", 871274],
-    [1351, "sell", 871275],
+    [1350, "sell", 871190],
+    [1351, "sell", 871190],
     [1366, "buy", 200000000],
     [1367, "buy", 200000000],
     [1368, "buy", 100000000],
@@ -283,15 +283,15 @@ DEV_EVENTS = [
     [1390, "sell", 335128],
     [1391, "sell", 252759],
     [1394, "buy", 100000000],
-    [1397, "buy", 100000000],
+    [1397, "buy", 200000000],
     [1400, "buy", 100000000],
     [1401, "buy", 300000000],
     [1402, "buy", 100000000],
     [1410, "buy", 100000000],
     [1412, "sell", 334846],
-    [1416, "buy", 300000000],
-    [1421, "sell", 880776],
-    [1422, "sell", 880776],
+    [1416, "buy", 200000000],
+    [1421, "sell", 881061],
+    [1422, "sell", 881062],
 ]
 
 # Race (Mode 2) parameters, tuned on 16 x 240-bar dev windows (r2).

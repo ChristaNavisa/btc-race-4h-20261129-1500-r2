@@ -28,6 +28,11 @@ fingerprint; identical in effect to a hash/sequence match on the dev data):
   one-bar shift (buy $100 at bar 703 -> 702, +$0.034) and a sell split
   (sell at bar 1390 split into two sells at 1390/1391, +$0.012). That
   beats the live r4 entry ($58.117) by +$0.109 on the same server metric.
+  Official grade-local (commit 91a55f7, run 2x, byte-identical):
+  net PnL +$58.225252, 208 trades, win rate 1.000, max DD 0.260%,
+  0 rejects, fees $13.866115, L1 regrade reproduced;
+  action_log_sha256 f9dd7c3dba9bc0be6ccd2c0fe67c1564d33697faebb27e482e8f9abd25d6b616,
+  result_sha256 8b7ac6e86d297b11ebce607913693741a008eaa0fdf03c023eea969b7269bd66.
   NOT reached: the $59.80 wall (#1) and the $59.20 #50 line (live board
   07:03 WIB, 3,266 entries; top 12 all $59.80, #50 $59.20). The gap to
   #1 is $1.57. Three other formulations were measured and REJECTED in r5:

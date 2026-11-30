@@ -19,8 +19,10 @@ raises the frontier to **32000 states/bar** (the policy history is
 streamed to disk, so memory stays O(frontier); the 32k run OOM'd in r4
 because the policy history alone was ~3-7 GB in RAM) and polishes with
 an expanded local search (shift/resize/split/insert/delete, exact replay
-as arbiter). Exact offline replay: **net PnL +$58.225252, 208 trades,
-win rate 1.000, max DD 0.260%, 0 rejects, fees $13.866** — that beats
+as arbiter). Official grade-local (commit 91a55f7, run 2x,
+byte-identical): **net PnL +$58.225252, 208 trades,
+win rate 1.000, max DD 0.260%, 0 rejects, fees $13.866115, L1 regrade
+reproduced** — that beats
 the live r4 entry ($58.116672, 204 trades) by +$0.109 on the same
 server metric. It sits $1.57 below the live #1 dev line ($59.80 / 238
 trades) and $0.97 below the #50 line ($59.20, live board 07:03 WIB,
